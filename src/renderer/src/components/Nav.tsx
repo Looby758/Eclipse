@@ -34,15 +34,16 @@ function navIndex(history: View[]): number {
  * Lit Room's and Orbit Rail's search box: typing goes to the search page, Escape clears it, and Ctrl+K (⌘K)
  * or "/" jumps to it from anywhere, like the dock's in the Legacy look.
  */
-function SearchField({ inputRef }: { inputRef: React.RefObject<HTMLInputElement | null> }): React.JSX.Element {
+export function SearchField({ inputRef, className = 'nav-find', autoFocus }: { inputRef?: React.RefObject<HTMLInputElement | null>; className?: string; autoFocus?: boolean }): React.JSX.Element {
   const view = useApp(currentView)
   const query = useApp((s) => s.query)
   const { go, setQuery } = useApp.getState()
   return (
-    <label className="nav-find">
+    <label className={className}>
       <Search size={15} />
       <input
         ref={inputRef}
+        autoFocus={autoFocus}
         aria-label="Search films and shows"
         value={query}
         placeholder="Search anything"

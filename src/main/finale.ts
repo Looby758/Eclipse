@@ -1,8 +1,9 @@
-import { app, BrowserWindow, clipboard, dialog, net, shell } from 'electron'
+import { app, BrowserWindow, clipboard, net, shell } from 'electron'
 import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'fs'
 import { join } from 'path'
 import * as tmdb from './tmdb'
 import { errorText, log } from './health'
+import { freePath } from './freePath'
 
 /**
  * Phase 46: the send-off when you finish a show. The main process finds the show's theme tune and
@@ -52,14 +53,9 @@ export async function finaleImage(win: BrowserWindow, how: 'copy' | 'save', name
     return { done: true }
   }
   const safe = name.replace(/[\\/:*?"<>|]+/g, ' ').trim() || 'Eclipse'
-  const result = await dialog.showSaveDialog(win, {
-    title: 'Save your finish',
-    defaultPath: join(app.getPath('pictures'), `${safe}, finished.png`),
-    buttonLabel: 'Save',
-    filters: [{ name: 'Picture', extensions: ['png'] }]
-  })
-  if (result.canceled || !result.filePath) return { done: false }
-  writeFileSync(result.filePath, image.toPNG())
-  shell.showItemInFolder(result.filePath)
-  return { done: true, path: result.filePath }
+  // Straight into Pictures, without a system save box.
+  const path = freePath(app.getPath('pictures'), `${safe}, finished`, '.png')
+  writeFileSync(path, image.toPNG())
+  shell.showItemInFolder(path)
+  return { done: true, path }
 }

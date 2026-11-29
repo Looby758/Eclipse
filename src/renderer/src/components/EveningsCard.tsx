@@ -3,6 +3,7 @@ import { Plus, X } from 'lucide-react'
 import { dayMinutes, formatHours } from '@core/time'
 import type { Preferences, WatchSlot } from '@core/types'
 import { useApp } from '../store/app'
+import Select from './Select'
 
 // Monday first, as UK calendars show it.
 const DAYS: [number, string][] = [
@@ -85,61 +86,31 @@ export default function EveningsCard(): React.JSX.Element {
       <div className="row evening-extras">
         <label className="renewal-row">
           <span>Between episodes</span>
-          <select value={prefs.gapMinutes} onChange={(e) => save({ gapMinutes: Number(e.target.value) })}>
-            {[0, 5, 10, 15].map((n) => (
-              <option key={n} value={n}>
-                {n ? `${n} minutes` : 'No gap'}
-              </option>
-            ))}
-          </select>
+          <Select value={prefs.gapMinutes} onChange={(v) => save({ gapMinutes: v })} options={[0, 5, 10, 15].map((n) => ({ value: n, label: n ? `${n} minutes` : 'No gap' }))} />
         </label>
         <label className="renewal-row">
           <span>Wind down before bed</span>
-          <select value={prefs.windDownMinutes} onChange={(e) => save({ windDownMinutes: Number(e.target.value) })}>
-            {[0, 15, 30, 45, 60].map((n) => (
-              <option key={n} value={n}>
-                {n ? `${n} minutes` : 'None'}
-              </option>
-            ))}
-          </select>
+          <Select value={prefs.windDownMinutes} onChange={(v) => save({ windDownMinutes: v })} options={[0, 15, 30, 45, 60].map((n) => ({ value: n, label: n ? `${n} minutes` : 'None' }))} />
         </label>
         <label className="renewal-row">
           <span>Weekly budget</span>
-          <select value={Math.round(prefs.weeklyBudgetMinutes / 60)} onChange={(e) => save({ weeklyBudgetMinutes: Number(e.target.value) * 60 })}>
-            {[...new Set([0, 5, 7, 10, 14, 20, Math.round(prefs.weeklyBudgetMinutes / 60)])].sort((a, b) => a - b).map((n) => (
-              <option key={n} value={n}>
-                {HOURS(n)}
-              </option>
-            ))}
-          </select>
+          <Select value={Math.round(prefs.weeklyBudgetMinutes / 60)} onChange={(v) => save({ weeklyBudgetMinutes: v * 60 })} options={[...new Set([0, 5, 7, 10, 14, 20, Math.round(prefs.weeklyBudgetMinutes / 60)])].sort((a, b) => a - b).map((n) => ({ value: n, label: HOURS(n) }))} />
         </label>
       </div>
       <p className="muted small">With a budget, plans spread out to stay under it and Home shows how much of this week is left. Change just tonight from Home.</p>
       <label className="renewal-row stalled-row">
         <span>Ask “keep going or stop?” about a show I haven’t watched in</span>
-        <select value={prefs.stalledDays} onChange={(e) => save({ stalledDays: Number(e.target.value) })}>
-          {[30, 60, 90, 180, 365].map((n) => (
-            <option key={n} value={n}>
-              {n === 365 ? 'a year' : `${n} days`}
-            </option>
-          ))}
-        </select>
+        <Select value={prefs.stalledDays} onChange={(v) => save({ stalledDays: v })} options={[30, 60, 90, 180, 365].map((n) => ({ value: n, label: n === 365 ? 'a year' : `${n} days` }))} />
       </label>
       <label className="renewal-row stalled-row">
         <span>Catch up before a sequel: don’t suggest it if I watched the one before in the last</span>
-        <select value={prefs.catchUpSkipDays} onChange={(e) => save({ catchUpSkipDays: Number(e.target.value) })}>
-          {[
+        <Select value={prefs.catchUpSkipDays} onChange={(v) => save({ catchUpSkipDays: v })} options={[
             [90, '3 months'],
             [180, '6 months'],
             [365, 'year'],
             [730, '2 years'],
             [0, 'any time (always suggest it)']
-          ].map(([n, label]) => (
-            <option key={n} value={n}>
-              {label}
-            </option>
-          ))}
-        </select>
+          ].map(([n, label]) => ({ value: n as number, label: label as string }))} />
       </label>
     </section>
   )

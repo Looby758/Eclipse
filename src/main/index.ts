@@ -1,6 +1,6 @@
 import { app, BrowserWindow, clipboard, dialog, ipcMain, session, shell } from 'electron'
 import { join } from 'path'
-import { existsSync, mkdirSync, writeFileSync } from 'fs'
+import { mkdirSync, writeFileSync } from 'fs'
 import { exportFiles } from '@core/export'
 import { toIcs } from '@core/calendar'
 import { moveWatchSoon, setWatchSoon } from '@core/watchsoon'
@@ -47,6 +47,7 @@ import { foldFromPhone, phoneAsks, resolveAsk, startPhone } from './phone'
 import { foldHandoffsNow, startHandoff } from './handoff'
 import { finaleImage, themeFor } from './finale'
 import { errorText, healthStatus, log, onHealthChanged, recentLog, report } from './health'
+import { freePath } from './freePath'
 import { setupClaudeDesktop } from './claudeDesktop'
 import { APP_SETTINGS, type AppControls, type AppSetting } from './claudeTools'
 import type { ClaudeShow } from '@shared/claudeDesktop'
@@ -399,37 +400,22 @@ function setupIpc(): void {
   ipcMain.handle('tmdb:collection', (_e, id: number) => attempt(() => tmdb.collection(id)))
   ipcMain.handle('tmdb:list', (_e, id: number) => attempt(() => tmdb.tmdbList(id)))
   ipcMain.handle('calendar:preview', () => attempt(() => tmdb.calendarEvents(getLibrary())))
-  ipcMain.handle('calendar:export', (event) =>
+  ipcMain.handle('calendar:export', () =>
     attempt(async () => {
       const events = await tmdb.calendarEvents(getLibrary())
-      const win = BrowserWindow.fromWebContents(event.sender)!
-      const result = await dialog.showSaveDialog(win, {
-        title: 'Save your release calendar',
-        defaultPath: join(app.getPath('downloads'), 'Eclipse releases.ics'),
-        buttonLabel: 'Save',
-        filters: [{ name: 'Calendar file', extensions: ['ics'] }]
-      })
-      if (result.canceled || !result.filePath) return { saved: false, count: events.length }
-      writeFileSync(result.filePath, toIcs(events), 'utf8')
-      shell.showItemInFolder(result.filePath)
-      return { saved: true, path: result.filePath, count: events.length }
+      // Straight into Downloads, without a system save box.
+      const path = freePath(app.getPath('downloads'), 'Eclipse releases', '.ics')
+      writeFileSync(path, toIcs(events), 'utf8')
+      shell.showItemInFolder(path)
+      return { saved: true, path, count: events.length }
     })
   )
   ipcMain.handle('guard:status', () => guardStatus())
   ipcMain.handle('guard:takeOver', () => takeOver())
-  ipcMain.handle('data:export', (event) =>
+  ipcMain.handle('data:export', () =>
     attempt(async () => {
-      const win = BrowserWindow.fromWebContents(event.sender)!
-      const result = await dialog.showOpenDialog(win, {
-        title: 'Choose where to save your Eclipse export',
-        defaultPath: app.getPath('documents'),
-        buttonLabel: 'Save here',
-        properties: ['openDirectory', 'createDirectory']
-      })
-      if (result.canceled || !result.filePaths[0]) return { saved: false }
-      const base = join(result.filePaths[0], `Eclipse export ${localDate(new Date())}`)
-      let dir = base
-      for (let n = 2; existsSync(dir); n++) dir = `${base} (${n})`
+      // A new folder in Documents, without a system folder box.
+      const dir = freePath(app.getPath('documents'), `Eclipse export ${localDate(new Date())}`, '')
       mkdirSync(dir, { recursive: true })
       for (const f of exportFiles(getLibrary())) writeFileSync(join(dir, f.name), f.text, 'utf8')
       shell.showItemInFolder(join(dir, 'titles.csv'))

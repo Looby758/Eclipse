@@ -4,6 +4,7 @@ import { preferencesOf } from '@core/library'
 import { imageUrl } from '@core/tmdb'
 import type { Provider } from '@core/types'
 import { useApp } from '../store/app'
+import Select from './Select'
 
 const REGIONS: [string, string][] = [
   ['GB', 'United Kingdom'],
@@ -68,14 +69,12 @@ export default function ServicesCard({ welcome }: { welcome?: boolean } = {}): R
       )}
       <label className="region-select">
         <span>Country</span>
-        <select value={prefs.region} onChange={(e) => save({ region: e.target.value })}>
-          {REGIONS.some(([c]) => c === prefs.region) ? null : <option value={prefs.region}>{prefs.region}</option>}
-          {REGIONS.map(([code, name]) => (
-            <option key={code} value={code}>
-              {name}
-            </option>
-          ))}
-        </select>
+        <Select
+          value={prefs.region}
+          aria-label="Country"
+          onChange={(region) => save({ region })}
+          options={[...(REGIONS.some(([c]) => c === prefs.region) ? [] : [{ value: prefs.region, label: prefs.region }]), ...REGIONS.map(([code, name]) => ({ value: code, label: name }))]}
+        />
       </label>
       {error && <p className="error">{error}</p>}
       <div className="service-chips">
@@ -102,22 +101,17 @@ export default function ServicesCard({ welcome }: { welcome?: boolean } = {}): R
           {mine.map((p) => (
             <label key={p.id} className="renewal-row">
               <span>{p.name} renews on the</span>
-              <select
-                value={prefs.renewals[String(p.id)] ?? ''}
-                onChange={(e) => {
+              <Select
+                value={prefs.renewals[String(p.id)] ?? 0}
+                aria-label={`${p.name} renewal day`}
+                onChange={(n) => {
                   const renewals = { ...prefs.renewals }
-                  if (e.target.value) renewals[String(p.id)] = Number(e.target.value)
+                  if (n) renewals[String(p.id)] = n
                   else delete renewals[String(p.id)]
                   save({ renewals })
                 }}
-              >
-                <option value="">day I don’t know</option>
-                {Array.from({ length: 31 }, (_, i) => i + 1).map((n) => (
-                  <option key={n} value={n}>
-                    {ordinal(n)}
-                  </option>
-                ))}
-              </select>
+                options={[{ value: 0, label: 'day I don’t know' }, ...Array.from({ length: 31 }, (_, i) => ({ value: i + 1, label: ordinal(i + 1) }))]}
+              />
               <span>of each month</span>
             </label>
           ))}

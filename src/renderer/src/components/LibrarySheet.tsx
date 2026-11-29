@@ -36,6 +36,7 @@ import { RecentlyDropped } from "./ClearOutSheet";
 import { focusSearch } from "./Dock";
 import AvailabilityFilter from "./AvailabilityFilter";
 import WatchlistHours from "./WatchlistHours";
+import Select from "./Select";
 
 const SORT_KEY = "eclipse.librarySort";
 const FIRST_CARDS = 42;
@@ -245,37 +246,26 @@ export default function LibrarySheet(): React.JSX.Element {
             </label>
             <label className="sort-select">
               <span>Sort</span>
-              <select
+              <Select
                 value={sortNow}
-                onChange={(e) =>
-                  isSort(e.target.value) && setSort(e.target.value)
-                }
-              >
-                {(Object.keys(SORT_LABELS) as LibrarySort[])
+                onChange={(v) => isSort(v) && setSort(v)}
+                aria-label="Sort"
+                options={(Object.keys(SORT_LABELS) as LibrarySort[])
                   .filter((s) => s !== "quickest" || timed)
-                  .map((s) => (
-                    <option key={s} value={s}>
-                      {SORT_LABELS[s]}
-                    </option>
-                  ))}
-              </select>
+                  .map((s) => ({ value: s, label: SORT_LABELS[s] }))}
+              />
             </label>
             <label className="sort-select">
               <span>Service</span>
-              <select
-                value={service ?? ""}
-                onChange={(e) =>
-                  setService(e.target.value ? Number(e.target.value) : null)
-                }
+              <Select
+                value={service ?? 0}
+                onChange={(v) => setService(v || null)}
                 aria-label="Only show what's on one service"
-              >
-                <option value="">Any</option>
-                {serviceOptions.map((p) => (
-                  <option key={p.id} value={p.id}>
-                    {p.name}
-                  </option>
-                ))}
-              </select>
+                options={[
+                  { value: 0, label: "Any" },
+                  ...serviceOptions.map((p) => ({ value: p.id, label: p.name })),
+                ]}
+              />
             </label>
           </div>
           <AvailabilityFilter

@@ -8,6 +8,8 @@ import type { PersonResult, SearchResult } from '@core/types'
 import { imageUrl } from '@core/tmdb'
 import { useApp } from '../store/app'
 import Sheet from './Sheet'
+import { SearchField } from './Nav'
+import { useLook } from '../lib/look'
 import TitleCard from './TitleCard'
 import Credits from './Credits'
 import Recommendations from './Recommendations'
@@ -17,6 +19,7 @@ import { FILTER_LABELS, passesFilter, type AvailabilityFilter as Filter } from '
 
 export default function SearchSheet(): React.JSX.Element {
   const query = useApp((s) => s.query)
+  const modern = useLook((s) => s.look) !== 'legacy'
   const library = useApp((s) => s.library)
   const [results, setResults] = useState<SearchResult[]>([])
   const [people, setPeople] = useState<PersonResult[]>([])
@@ -98,7 +101,10 @@ export default function SearchSheet(): React.JSX.Element {
       </div>
       {stale && <p className="notice">Offline: showing results saved earlier.</p>}
       {error && <p className="error">{error}</p>}
-      {!query.trim() && <p className="muted">Type a film, show or person in the search box below (or paste a TMDB or IMDb link), or pick from these.</p>}
+      {modern && <SearchField className="nav-find page-find" />}
+      {!query.trim() && (
+        <p className="muted">Type a film, show or person in the search box {modern ? 'above' : 'below'} (or paste a TMDB or IMDb link), or pick from these.</p>
+      )}
       {!query.trim() && <Recommendations />}
       {order && (
         <button className="order-card" onClick={() => go({ name: 'list', id: listIdFor({ kind: 'guide', guideId: order.id }) })}>
