@@ -6,6 +6,8 @@ import { sessionLabel, toLocalInput } from '../lib/together'
 import { episodeKey, type TitleDetails } from '@core/types'
 import { useApp } from '../store/app'
 import { itemOf } from '../lib/item'
+import Select from './Select'
+import DateField from './DateField'
 
 /** Every regular episode in order, for the "up to" picker. */
 function allEpisodes(d: TitleDetails): string[] {
@@ -63,22 +65,17 @@ export default function WatchWithPanel({ details: d }: { details: TitleDetails }
                   <Check size={14} /> Watched {label(nextKey)}
                 </button>
               )}
-              <select
+              <Select
                 className="with-upto"
                 aria-label={`Where you're up to with ${watch.with}`}
                 value=""
-                onChange={async (e) => {
-                  const upto = episodes.indexOf(e.target.value)
+                placeholder="Up to…"
+                onChange={async (k) => {
+                  const upto = episodes.indexOf(k)
                   if (upto >= 0) setLibrary(await window.api.tickWith(d.key, index, episodes.slice(0, upto + 1), true))
                 }}
-              >
-                <option value="">Up to…</option>
-                {episodes.map((k) => (
-                  <option key={k} value={k}>
-                    {label(k)}
-                  </option>
-                ))}
-              </select>
+                options={episodes.map((k) => ({ value: k, label: label(k) }))}
+              />
               <button className="link-btn inline small" onClick={async () => setLibrary(await window.api.endWatchWith(d.key, index, true))}>
                 Finished
               </button>
@@ -99,11 +96,18 @@ export default function WatchWithPanel({ details: d }: { details: TitleDetails }
                 )}
               </span>
               <span className="with-plan-controls">
+                <DateField
+                  aria-label={`The day you're next watching with ${watch.with}`}
+                  placeholder="Pick a day"
+                  value={session ? toLocalInput(session).slice(0, 10) : null}
+                  onChange={(day) => void plan(`${day}T${session ? toLocalInput(session).slice(11, 16) : '20:00'}`, !!watch.planned?.weekly)}
+                />
                 <input
-                  type="datetime-local"
-                  aria-label={`When you're next watching with ${watch.with}`}
-                  value={session ? toLocalInput(session) : ''}
-                  onChange={(e) => void plan(e.target.value, !!watch.planned?.weekly)}
+                  type="time"
+                  aria-label={`The time you're next watching with ${watch.with}`}
+                  value={session ? toLocalInput(session).slice(11, 16) : ''}
+                  disabled={!session}
+                  onChange={(e) => session && e.target.value && void plan(`${toLocalInput(session).slice(0, 10)}T${e.target.value}`, !!watch.planned?.weekly)}
                 />
                 <label className="with-weekly small">
                   <input type="checkbox" checked={!!watch.planned?.weekly} disabled={!session} onChange={(e) => session && void plan(toLocalInput(session), e.target.checked)} /> Every week

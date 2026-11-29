@@ -1,7 +1,7 @@
 import { ArrowLeft } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { watchClaudeLooks, watchClaudeShow } from './lib/claudeShow'
-import { currentView, useApp, type View } from './store/app'
+import { useApp, type View } from './store/app'
 import PosterWall from './components/PosterWall'
 import Dock from './components/Dock'
 import Setup from './components/Setup'
@@ -47,10 +47,19 @@ import { useStartAsk } from './lib/startAsk'
 import { startWelcome, useWelcome } from './lib/welcome'
 import { watchMilestones } from './lib/milestones'
 import { watchSounds } from './lib/sounds'
+import { useLook } from './lib/look'
+import { useShownView } from './lib/shownView'
+import { Rail, Sidebar } from './components/Nav'
+import Room from './components/Room'
+import LitHome from './components/LitHome'
+import { CoronaDefs } from './components/OrbitRing'
 
 export default function App(): React.JSX.Element {
   const status = useApp((s) => s.status)
-  const view = useApp(currentView)
+  const look = useLook((s) => s.look)
+  const modern = look !== 'legacy'
+  // Lit Room and Orbit Rail draw the new page once the old one is covered (see shownView.ts).
+  const { view, passing, n: passN } = useShownView(look)
   const canGoBack = useApp((s) => s.history.length > 1)
   const homeStyle = useHomeStyle((s) => s.style)
   const welcoming = useWelcome((s) => s.step !== null)
@@ -120,6 +129,67 @@ export default function App(): React.JSX.Element {
   const spot = onHome && homeStyle === 'spotlight'
   const playing = opening !== 'off' && !needsSetup
   const openingClass = !playing ? '' : opening === 'play' ? 'opening-hide opening-reveal' : 'opening-reveal'
+
+  if (modern) {
+    const pages = (
+      <>
+        {view.name === 'home' && <LitHome />}
+        {view.name === 'library' && <LibrarySheet />}
+        {view.name === 'search' && <SearchSheet />}
+        {view.name === 'settings' && <SettingsView />}
+        {view.name === 'lists' && <ListsSheet />}
+        {view.name === 'shelf' && <ShelfSheet key={view.room ?? 'shelf'} room={view.room} />}
+        {view.name === 'soon' && <WatchSoonSheet />}
+        {view.name === 'clearout' && <ClearOutSheet />}
+        {view.name === 'picks' && <PicksSheet />}
+        {view.name === 'services' && <ServicesSheet />}
+        {view.name === 'repair' && <RepairSheet />}
+        {view.name === 'stats' && <StatsSheet />}
+        {view.name === 'timeline' && <TimelineSheet key={view.focus ?? 'all'} focus={view.focus} />}
+        {view.name === 'year' && <YearSheet key={view.year ?? 'now'} year={view.year} />}
+        {view.name === 'list' && <ListSheet key={`${view.id}${view.map ? ':map' : ''}`} id={view.id} map={view.map} />}
+        {view.name === 'title' && <SpotlightTitle key={`${view.type}:${view.id}`} type={view.type} id={view.id} />}
+      </>
+    )
+    return (
+      <div className={`app modern look-${look} on-${view.name === 'home' ? 'home' : 'page'} ${openingClass}`}>
+        <CoronaDefs />
+        <Room look={look} view={view} />
+        <div className="drag-strip" aria-hidden />
+        {playing && <Opening onReveal={() => setOpening('reveal')} onDone={() => setOpening('off')} />}
+        {needsSetup ? (
+          <>
+            <header className="corner">
+              <div className="brand">
+                <Logo size={30} className="brand-logo" />
+                ECLIPSE
+              </div>
+            </header>
+            <Setup />
+          </>
+        ) : (
+          <>
+            {look === 'orbit' ? <Rail /> : <Sidebar />}
+            <main className={`pane pass-${passing}`}>
+              <div className={`pane-page page-${view.name}`}>
+                {pages}
+              </div>
+              {passing !== 'idle' && <i key={`m${passN}`} className={`pane-moon ${passing}`} aria-hidden />}
+            </main>
+            <GuardBanner />
+            <UndoBar />
+            <MilestoneNote />
+            <ReactionAsk />
+            <StartAsk />
+            <PhoneAsk />
+            <ZoomLayer />
+            <Finale />
+            <PosterFlip />
+          </>
+        )}
+      </div>
+    )
+  }
 
   return (
     <div className={`app ${onHome ? 'on-home' : 'on-page'} ${spot ? 'spot' : ''} ${swap.current && !onHome ? 'swap' : ''} ${homeStyle === 'spotlight' ? 'frost' : ''} ${view.name === 'title' && homeStyle === 'spotlight' ? 'st-open' : ''} ${openingClass}`}>

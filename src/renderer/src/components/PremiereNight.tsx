@@ -6,6 +6,7 @@ import { watchChoices } from '@core/watching'
 import { useApp } from '../store/app'
 import { usePremiereWall, type PremiereInfo } from '../lib/premiere'
 import Poster from './Poster'
+import Select from './Select'
 
 /**
  * Premiere night (phase 50): on the day a season you've been waiting for comes out, Home turns into
@@ -196,13 +197,7 @@ function TimeForm({ premiere: p, onSave }: { premiere: Premiere; onSave(t: Relea
     >
       <label>
         Out on
-        <select value={day} onChange={(e) => setDay(e.target.value)}>
-          {[first, addDay(first, 1)].map((d) => (
-            <option key={d} value={d}>
-              {dayName(d)}
-            </option>
-          ))}
-        </select>
+        <Select value={day} onChange={setDay} aria-label="Out on" options={[first, addDay(first, 1)].map((d) => ({ value: d, label: dayName(d) }))} />
       </label>
       <label>
         at

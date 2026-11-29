@@ -6,6 +6,7 @@ import { onMyServices } from '@core/providers'
 import { bedtimeTonight, dayBefore, episodeMinutes, finishPlan, fitTonight, formatHours, nextFriday, nextPremiere, nextRenewal, seasonLeft, startBy, timeLeft } from '@core/time'
 import type { Provider, TitleDetails } from '@core/types'
 import { useApp } from '../store/app'
+import DateField from './DateField'
 
 type Option = { id: string; label: string; day: string }
 
@@ -98,10 +99,14 @@ export default function TimeCard({ details: d }: { details: TitleDetails }): Rea
             {o.label}
           </button>
         ))}
-        <label className={`chip date-chip ${deadline && !options.some((o) => o.day === deadline) ? 'on' : ''}`}>
-          <span>A date</span>
-          <input type="date" min={today} value={deadline ?? ''} onChange={(e) => choose(e.target.value || null)} />
-        </label>
+        <DateField
+          className={`chip date-chip ${deadline && !options.some((o) => o.day === deadline) ? 'on' : ''}`}
+          aria-label="Finish by a date"
+          placeholder="A date"
+          min={today}
+          value={deadline && !options.some((o) => o.day === deadline) ? deadline : null}
+          onChange={(day) => choose(day)}
+        />
         {deadline && (
           <button className="chip clear" onClick={() => choose(null)} aria-label="Clear the deadline">
             <X size={14} />

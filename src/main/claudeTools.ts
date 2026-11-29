@@ -162,6 +162,7 @@ export interface ToolDeps {
 /** Looks that live in the window (this computer only). */
 export const APPEARANCE = {
   theme: ['system', 'dark', 'light'],
+  look: ['lit', 'orbit', 'legacy'],
   home_style: ['spotlight', 'classic'],
   keep_wall_still: ['on', 'off'],
   posters_fill_in: ['on', 'off'],

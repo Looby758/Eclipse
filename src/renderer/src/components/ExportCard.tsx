@@ -1,7 +1,7 @@
 import { Download } from 'lucide-react'
 import { useState } from 'react'
 
-/** Settings: save everything (library.json plus CSV spreadsheets) to a folder you pick. */
+/** Settings: save everything (library.json plus CSV spreadsheets) to a new folder in Documents. */
 export default function ExportCard(): React.JSX.Element {
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState<string | null>(null)
@@ -22,7 +22,7 @@ export default function ExportCard(): React.JSX.Element {
     <section className="card">
       <h2>Export your data</h2>
       <p className="muted">
-        Saves everything in a new folder: <strong>library.json</strong> (all of it, which Eclipse can open again) and spreadsheets for Excel or Google Sheets: your titles, every episode
+        Saves everything in a new folder in your Documents: <strong>library.json</strong> (all of it, which Eclipse can open again) and spreadsheets for Excel or Google Sheets: your titles, every episode
         you’ve ticked, your rewatches and your lists.
       </p>
       <div className="row">

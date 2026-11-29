@@ -1,0 +1,45 @@
+/*
+ * Eclipse's own controls, in place of the system's: dropdowns, the date picker
+ * and tooltips. Used in every look.
+ */
+
+/* ---------- dropdown button ---------- */
+.select { display: inline-flex; align-items: center; gap: 8px; height: 36px; min-width: 0; max-width: 100%; padding: 0 10px 0 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--glass-soft); color: var(--text); font: inherit; font-size: var(--text-sm); cursor: pointer; text-align: left; transition: border-color var(--fast), background var(--fast); }
+.select:hover, .select.open { border-color: var(--accent); }
+.select-label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.select-chevron { flex: none; color: var(--text-muted); transition: transform var(--fast); }
+.select.open .select-chevron { transform: rotate(180deg); }
+.select.chip { height: auto; border-radius: 999px; }
+.select.chip.on { background: var(--accent); color: var(--on-accent, #fff); border-color: transparent; }
+.date-field svg { flex: none; color: var(--text-muted); }
+.select.chip.on svg { color: inherit; }
+
+/* ---------- the list it opens ---------- */
+.select-list, .date-pop { position: fixed; z-index: 1000; padding: 5px; border-radius: 12px; border: 1px solid var(--line); background: var(--menu-bg); color: var(--menu-text, var(--text)); box-shadow: var(--shadow); font-family: var(--font-ui); font-size: var(--text-sm); animation: control-in 0.16s cubic-bezier(0.2, 0.9, 0.3, 1.2) both; }
+.select-list { overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+.select-option { display: flex; align-items: center; justify-content: space-between; gap: 14px; height: 32px; padding: 0 10px; border-radius: 8px; cursor: pointer; white-space: nowrap; }
+.select-option.at { background: var(--glass-hover); }
+.select-option.on { color: var(--accent); font-weight: 600; }
+@keyframes control-in { from { opacity: 0; transform: translateY(-4px) scale(0.98); } }
+
+/* ---------- date picker ---------- */
+.date-pop { width: 272px; padding: 10px; outline: 0; }
+.date-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; font-weight: 600; }
+.date-head .icon-btn { display: grid; place-items: center; width: 28px; height: 28px; border: 0; border-radius: 8px; background: none; color: var(--text-muted); cursor: pointer; }
+.date-head .icon-btn:hover { background: var(--glass-hover); color: var(--text); }
+.date-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; }
+.date-dow { display: grid; place-items: center; height: 26px; font-size: 11px; color: var(--text-faint, var(--text-muted)); }
+.date-day { height: 32px; border: 0; border-radius: 8px; background: none; color: inherit; font: inherit; font-variant-numeric: tabular-nums; cursor: pointer; }
+.date-day:hover:not(:disabled), .date-day.at { background: var(--glass-hover); }
+.date-day.today { box-shadow: inset 0 0 0 1px var(--line); }
+.date-day.on { background: var(--accent); color: var(--on-accent, #fff); font-weight: 600; }
+.date-day:disabled { opacity: 0.3; cursor: default; }
+.date-foot { display: flex; justify-content: space-between; margin-top: 6px; padding: 0 4px; }
+
+/* Times are typed, with no system clock popup. */
+input[type='time']::-webkit-calendar-picker-indicator { display: none; }
+
+/* ---------- tooltip ---------- */
+.tooltip { position: fixed; z-index: 1001; max-width: 280px; padding: 5px 9px; border-radius: 7px; border: 1px solid var(--line); background: var(--menu-bg); color: var(--menu-text, var(--text)); box-shadow: var(--shadow); font: 500 12px/1.35 var(--font-ui); pointer-events: none; transform: translate(-50%, -100%); animation: tip-pop 0.14s ease both; }
+.tooltip.below { transform: translate(-50%, 0); }
+@keyframes tip-pop { from { opacity: 0; } }

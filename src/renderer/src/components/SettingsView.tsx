@@ -12,6 +12,7 @@ import { usePosterLook } from "../lib/posterLook";
 import { usePremiereMode, type PremiereMode } from "../lib/premiere";
 import { useApp } from "../store/app";
 import { useHomeStyle } from "../lib/homeStyle";
+import { LOOKS, useLook } from "../lib/look";
 import KeyForm from "./KeyForm";
 import TextSize from "./TextSize";
 import Sheet from "./Sheet";
@@ -38,6 +39,8 @@ export default function SettingsView(): React.JSX.Element {
   const [mode, setMode] = useState<ThemeMode>(savedThemeMode());
   const [cleared, setCleared] = useState(false);
   const home = useHomeStyle();
+  const look = useLook();
+  const legacy = look.look === "legacy";
   const [still, setStill] = useState(savedStill);
   const starWhy = useStarWhy();
   const sounds = useSounds();
@@ -73,6 +76,25 @@ export default function SettingsView(): React.JSX.Element {
             ))}
           </div>
           <TextSize />
+          <h3 className="card-sub">Look</h3>
+          <p className="muted small">
+            {LOOKS.find((l) => l.id === look.look)?.note}
+          </p>
+          <div className="segmented" role="radiogroup" aria-label="Look">
+            {LOOKS.map((l) => (
+              <button
+                key={l.id}
+                role="radio"
+                aria-checked={look.look === l.id}
+                className={look.look === l.id ? "on" : ""}
+                onClick={() => look.set(l.id)}
+              >
+                {l.label}
+              </button>
+            ))}
+          </div>
+          {legacy && (
+            <>
           <h3 className="card-sub">Home</h3>
           <p className="muted small">
             Spotlight puts tonight’s pick inside the Tonight dial. Classic is
@@ -90,13 +112,14 @@ export default function SettingsView(): React.JSX.Element {
               className={home.style === "classic" ? "on" : ""}
               onClick={() => home.set("classic")}
             >
-              Classic (legacy)
+              Classic
             </button>
           </div>
+            </>
+          )}
           <h3 className="card-sub">Premiere night</h3>
           <p className="muted small">
-            On the day a season you’ve been waiting for comes out, Spotlight
-            Home can turn into that show with a countdown to its UK release
+            On the day a season you’ve been waiting for comes out, {legacy ? "Spotlight Home" : "Tonight"} can turn into that show with a countdown to its UK release
             time, show just the countdown beside your usual Home, or leave Home
             as it is.
           </p>
@@ -123,11 +146,12 @@ export default function SettingsView(): React.JSX.Element {
               </button>
             ))}
           </div>
-          <h3 className="card-sub">Keep the poster wall still</h3>
+          <h3 className="card-sub">{legacy ? "Keep the poster wall still" : "Keep things still"}</h3>
           <p className="muted small">
-            Stops the drifting posters, the glowing dots, the pages sliding in
-            and the opening when Eclipse starts. Your computer’s own “reduce
-            animations” setting does this too.
+            {legacy
+              ? "Stops the drifting posters, the glowing dots, the pages sliding in and the opening when Eclipse starts."
+              : "Stops the moon passing between pages, the drifting room or stars, rings drawing on and the opening when Eclipse starts."}{" "}
+            Your computer’s own “reduce animations” setting does this too.
           </p>
           <div
             className="segmented"
