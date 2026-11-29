@@ -2,6 +2,7 @@ import type { ClaudeShow } from '@shared/claudeDesktop'
 import { useApp, type View } from '../store/app'
 import { applyThemeMode } from './themeMode'
 import { useHomeStyle } from './homeStyle'
+import { isLook, useLook } from './look'
 import { applyStill } from './motion'
 import { usePosterLook } from './posterLook'
 import { setSounds } from './sounds'
@@ -40,6 +41,9 @@ export function applyLook(setting: string, value: string): void {
   switch (setting) {
     case 'theme':
       if (value === 'system' || value === 'dark' || value === 'light') applyThemeMode(value)
+      break
+    case 'look':
+      if (isLook(value)) useLook.getState().set(value)
       break
     case 'home_style':
       if (value === 'spotlight' || value === 'classic') useHomeStyle.getState().set(value)
