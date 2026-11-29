@@ -386,3 +386,10 @@
 @media (prefers-reduced-motion: reduce) {
   .pane-moon, .pane-page, .room img, .stars, .corona, .orbit-ring-arc, .ep-pt, .lit-table tbody tr, .lit-bar i, .tonight-card { animation: none !important; }
 }
+
+/* ---------- when a page can't be drawn ---------- */
+.look-guard { position: fixed; inset: 0; display: grid; place-content: center; gap: 12px; padding: 40px; background: #0b0b0e; color: #ece8e1; font-family: system-ui, sans-serif; -webkit-app-region: drag; }
+.look-guard h1 { margin: 0; font-size: 22px; }
+.look-guard p { margin: 0; color: #a9a39a; }
+.look-guard pre { max-width: 640px; margin: 0; padding: 10px 12px; border-radius: 8px; background: rgba(255, 255, 255, 0.06); color: #ffb48a; font-size: 12px; white-space: pre-wrap; }
+.look-guard .row { display: flex; gap: 8px; -webkit-app-region: no-drag; }

@@ -4,6 +4,7 @@ import { currentView, useApp, type View } from '../store/app'
 import { useOnTheGo } from '../lib/watching'
 import Logo from './Logo'
 import OrbitRing from './OrbitRing'
+import type { SavedList } from '@core/types'
 
 const mac = window.api.platform === 'mac'
 
@@ -121,10 +122,12 @@ function BackButton(): React.JSX.Element | null {
   )
 }
 
+const NO_LISTS: SavedList[] = []
+
 /** Lit Room: the sidebar. Where to go, search, the shows you're watching and your lists. */
 export function Sidebar(): React.JSX.Element {
   const history = useApp((s) => s.history)
-  const lists = useApp((s) => s.library.lists ?? [])
+  const lists = useApp((s) => s.library.lists) ?? NO_LISTS
   const go = useApp((s) => s.go)
   const onTheGo = useOnTheGo(6)
   const input = useRef<HTMLInputElement>(null)

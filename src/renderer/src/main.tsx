@@ -5,6 +5,7 @@ import '@fontsource-variable/inter'
 import '@fontsource-variable/geist'
 import '@fontsource-variable/geist-mono'
 import App from './App'
+import LookGuard from './components/LookGuard'
 import { applyThemeMode, savedThemeMode } from './lib/themeMode'
 import { applyStill, savedStill } from './lib/motion'
 import { applyLookAttr, savedLook } from './lib/look'
@@ -19,6 +20,8 @@ applyLookAttr(savedLook())
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <App />
+    <LookGuard>
+      <App />
+    </LookGuard>
   </StrictMode>
 )
